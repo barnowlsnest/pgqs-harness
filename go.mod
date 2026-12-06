@@ -3,10 +3,10 @@ module github.com/barnowlsnest/pgqs-harness/v2
 go 1.27
 
 require (
-	github.com/barnowlsnest/go-asynctasklib/v2 v2.5.0
+	github.com/barnowlsnest/go-asynctasklib/v2 v2.7.0
 	github.com/barnowlsnest/go-configlib/v2 v2.2.0
 	github.com/barnowlsnest/go-logslib/v2 v2.4.0
-	github.com/doug-martin/goqu/v9 v9.25.0
+	github.com/doug-martin/goqu/v9 v9.27.0
 	github.com/golang-migrate/migrate/v4 v4.20.1
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/stretchr/testify v1.12.1
