@@ -23,7 +23,9 @@ type Config struct {
 	Database string `name:"database" flag:"-"`
 	Host     string `name:"host" default:"127.0.0.1" flag:"-"`
 	SSLMode  string `name:"ssl_mode" default:"disable" flag:"-"`
-	Port     int    `name:"port" default:"5432" flag:"-"`
+	// let's keep postgres default if not specified
+	SearchPath string `name:"search_path" flag:"-"`
+	Port       int    `name:"port" default:"5432" flag:"-"`
 }
 
 // ResolveConfig resolves the configuration for the Postgres database.
@@ -53,21 +55,27 @@ func (cfg *Config) DBUrl(driverOpt ...string) string {
 		driver = defaultPostgresDriver
 	}
 
-	return fmt.Sprintf(
+	dbURL := fmt.Sprintf(
 		"%s://%s:%s@%s:%d/%s?sslmode=%s",
 		driver, cfg.User, cfg.Pass, cfg.Host, cfg.Port, cfg.Database, cfg.SSLMode,
 	)
+	// we should keep default postgres search_path unless it is set as intention to overwrite
+	if cfg.SearchPath != "" {
+		dbURL = dbURL + "&search_path=" + cfg.SearchPath
+	}
+
+	return dbURL
 }
 
 // MapToLogFields maps the configuration to a slice of logger fields.
 func (cfg *Config) MapToLogFields() []logger.Field {
 	return []logger.Field{
-		log.F("host", cfg.Host),
-		log.F("port", cfg.Port),
-		log.F("database", cfg.Database),
-		log.F("user", cfg.User),
-		log.F("pass", strings.Repeat("*", len(cfg.Pass))),
-		log.F("ssl_mode", cfg.SSLMode),
+		logger.StringField("host", cfg.Host),
+		logger.IntField("port", cfg.Port),
+		logger.StringField("database", cfg.Database),
+		logger.StringField("user", cfg.User),
+		logger.StringField("pass", strings.Repeat("*", len(cfg.Pass))),
+		logger.StringField("ssl_mode", cfg.SSLMode),
 	}
 }
 
